@@ -8,13 +8,17 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api import analytics, auth, coach, formations, scenarios, simulations
 from app.config import get_settings
+from app.database.mongodb import mongo_manager
 from app.database.turso import db_manager
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    # Connect both MongoDB Atlas and fallback storage
+    await mongo_manager.connect()
     await db_manager.connect()
     yield
+    await mongo_manager.disconnect()
     await db_manager.close()
 
 
@@ -23,7 +27,7 @@ settings = get_settings()
 app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
-    description="TACTIX V1 — Football Tactical Learning, 3D Simulation Engine & AI Coach API",
+    description="TACTIX — Web-based AI-Powered Football Education & 3D Simulation Platform API",
     lifespan=lifespan,
 )
 
@@ -44,9 +48,14 @@ app.include_router(analytics.router)
 
 
 @app.get("/health")
+@app.get("/api/health")
 async def health_check():
+    mongo_health = await mongo_manager.get_health()
     return {
         "status": "ok",
         "service": settings.app_name,
-        "database_mode": db_manager.mode,
+        "version": "1.0.0",
+        "environment": settings.environment,
+        "mongodb": mongo_health,
+        "storage_mode": db_manager.mode,
     }

@@ -12,8 +12,12 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 1440
 
-    # Turso DB (libSQL): set TURSO_DATABASE_URL & TURSO_AUTH_TOKEN for cloud sync;
-    # falls back automatically to local SQLite file (turso_local_db_path) when empty.
+    # MongoDB Atlas Configuration
+    mongodb_uri: str = ""
+    mongodb_db_name: str = "tactix_db"
+    mongodb_timeout_ms: int = 4000
+
+    # Fallback storage: Turso / SQLite
     turso_database_url: str = ""
     turso_auth_token: str = ""
     turso_local_db_path: str = "backend/tactix.db"

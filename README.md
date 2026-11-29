@@ -1,56 +1,98 @@
-# TACTIX — AI-Powered Football Intelligence & Tactical Learning Platform
+# TACTIX — AI-Powered Football Education & 3D Simulation Platform
 
-**Learn · Strategize · Simulate · Improve**
+TACTIX is a web-based, AI-powered football education and realistic 3D simulation platform designed to teach players, coaches, and students the tactical, mechanical, and strategic nuances of football.
 
-TACTIX is an interactive 3D football tactical learning platform built for students and young athletes to design formations, move players in a 3D pitch environment, run spatial tactical simulations, compare strategies, and receive context-grounded explanations from an AI Football Coach.
+---
 
-## Architecture Overview
-
-- **Frontend (`frontend/`)**: React + Vite, Tailwind CSS, Three.js, React Three Fiber (`@react-three/fiber`, `@react-three/drei`), Zustand, Recharts, Lucide Icons.
-- **Backend (`backend/`)**: Python + FastAPI, Pydantic, Modular Tactical Simulation Engine (Spatial, Defensive, Passing, Attacking, Pressing, Transition), Gemini API AI Coach (with deterministic metric-grounded fallback), Turso DB / libSQL (with automatic local SQLite fallback for zero-config local runs).
-
-## Coordinate System
-
-TACTIX uses a standard **105 m × 68 m** metric pitch representation for all tactical state and backend calculations, converting to Three.js world coordinates only at render time:
+## 1. Monorepo Architecture
 
 ```text
-x_3D = x_m - 52.5
-z_3D = z_m - 34.0
-y_3D = 0
+TACTIX/
+  ├── frontend/       # React 19 + Vite 6 + TypeScript + Three.js + Rapier 3D + Tailwind CSS
+  ├── backend/        # Python 3.11 + FastAPI + Pydantic v2 + MongoDB Atlas + Local AI
+  ├── assets/         # 3D Models (.glb), PBR textures, and curriculum graphics
+  ├── docs/           # Technical specifications, architecture docs, and IFAB rules
+  └── tests/          # Monorepo integration and end-to-end test suites
 ```
 
-- Origin `(0, 0, 0)` in 3D corresponds to the pitch centre `(52.5 m, 34.0 m)`.
-- Home goal sits at negative X (`x_m = 0`), Away goal sits at positive X (`x_m = 105`).
+---
 
-## Quick Start
+## 2. Technology Stack
 
-### 1. Backend
+- **Frontend**: React 19, Vite 6, TypeScript, Tailwind CSS, Three.js, React Three Fiber (R3F), Drei, Rapier 3D (`@dimforge/rapier3d-compat`), Zustand, React Router 7, Zod.
+- **Backend**: Python 3.11, FastAPI, Pydantic v2, Motor / PyMongo (MongoDB Atlas), Google GenAI SDK (Gemini 2.5 Flash), Scikit-Learn.
+- **Physics**: Fixed-timestep Rapier 3D engine ($60\text{ Hz}$) decoupled from rendering and network calls.
+- **Tactical AI**: Local deterministic Behavior Trees, Finite-State Machines, and Utility-based decision-making.
 
-```bash
-cd backend
-python -m venv venv
-# Windows: venv\Scripts\activate
-# macOS/Linux: source venv/bin/activate
-pip install -r requirements.txt
-uvicorn app.main:app --reload --port 8000
-```
+---
 
-### 2. Frontend
+## 3. Quick Start Guide
 
-```bash
-cd frontend
-npm install
-npm run dev
-```
+### Prerequisites
+- Node.js >= 18.0.0
+- Python >= 3.10
+- npm / pnpm
 
-Open `http://localhost:5173`.
+### Backend Setup
+1. Open terminal in `backend/`:
+   ```bash
+   python -m venv venv
+   # On Windows:
+   venv\Scripts\activate
+   # On macOS/Linux:
+   source venv/bin/activate
+   pip install -r requirements.txt
+   ```
+2. Configure environment variables in `.env` (or copy `.env.example`):
+   ```bash
+   cp .env.example .env
+   ```
+3. Run FastAPI backend server:
+   ```bash
+   uvicorn app.main:app --app-dir . --host 127.0.0.1 --port 8000 --reload
+   ```
+4. Verify backend health:
+   ```bash
+   curl http://127.0.0.1:8000/health
+   ```
 
-## Core Modules
+### Frontend Setup
+1. Open terminal in `frontend/`:
+   ```bash
+   npm install
+   ```
+2. Start Vite development server:
+   ```bash
+   npm run dev
+   ```
+3. Open browser at:
+   - **Dashboard**: [http://127.0.0.1:5173/dashboard](http://127.0.0.1:5173/dashboard)
+   - **3D Simulator**: [http://127.0.0.1:5173/simulator](http://127.0.0.1:5173/simulator)
+   - **74-Technique Library**: [http://127.0.0.1:5173/techniques](http://127.0.0.1:5173/techniques)
 
-1. **Football Learning Academy** — Rules, player roles, formations, and tactical concepts.
-2. **3D Football Playground** — Interactive 3D pitch, 22 players, ball, camera presets, raycast selection & drag-and-drop.
-3. **Formation Builder** — 5 built-in formations (`4-3-3`, `4-4-2`, `4-2-3-1`, `3-5-2`, `4-1-4-1`) + custom save/load & role editing.
-4. **Tactical Simulation Engine** — Spatial, attacking, defensive, passing, pressing, and transition evaluation across 4 match scenarios.
-5. **AI Football Coach** — Context-grounded Gemini tactical feedback + structured 6-part coaching breakdown.
-6. **Performance Analytics** — Tactical scores, scenario mastery, and attempt history.
-7. **Tactical Challenges** — Scenario-weighted objectives with instant evaluation and strategy comparison.
+---
+
+## 4. Key Modules & Features
+
+- **Professional Tactical Dashboard**: Real-time curriculum progress, spatial radar charts, positional role guides, and official IFAB rules library.
+- **3D Match Simulator**: Regulation $105\text{m} \times 68\text{m}$ pitch with 22 articulated players, passing vector overlays, next-move prediction, and dual camera views (Tactical vs. Match perspective).
+- **74-Technique Explorer**: Biomechanical breakdown across 8 categories (Ball Control, Passing, Dribbling, Shooting, Defending, Heading, Goalkeeping, Set Pieces).
+- **AI Tactical Coach**: Context-aware tactical debriefs and formation counter-strategy explanations.
+
+---
+
+## 5. Testing & Verification
+
+- **Backend tests**:
+  ```bash
+  backend\venv\Scripts\pytest.exe backend\tests -v
+  ```
+- **Frontend build test**:
+  ```bash
+  npm run build --prefix frontend
+  ```
+
+---
+
+## 6. License
+Proprietary & Confidential — TACTIX Football Intelligence Platform.

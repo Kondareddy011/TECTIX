@@ -3,10 +3,10 @@ import { Camera, GitCompare, Pause, Play, RotateCcw, Zap } from "lucide-react";
 import { useTactixStore } from "../../store/useTactixStore";
 
 const CAMERA_OPTIONS = [
-  { id: "broadcast", label: "3D Broadcast" },
-  { id: "followkick", label: "Follow Kick" },
-  { id: "topdown", label: "Top-Down" },
-  { id: "thirdperson", label: "Attacking View" },
+  { id: "broadcast", label: "Match Broadcast" },
+  { id: "eafc_cam", label: "EA FC Follow" },
+  { id: "topdown", label: "Tactical Board" },
+  { id: "thirdperson", label: "Attacking 3D" },
   { id: "touchline", label: "Touchline" },
 ];
 
@@ -113,9 +113,9 @@ export default function BottomToolbar() {
             <button
               key={cam.id}
               onClick={() => setCameraPreset(cam.id)}
-              className={`px-2 py-1 rounded text-[11px] font-medium cursor-pointer ${
+              className={`px-2 py-1 rounded text-[11px] font-medium cursor-pointer transition ${
                 cameraPreset === cam.id
-                  ? "bg-sky-500/20 text-sky-300"
+                  ? "bg-sky-500/25 text-sky-200 border border-sky-400/40"
                   : "text-slate-400 hover:text-slate-200"
               }`}
             >
@@ -124,16 +124,18 @@ export default function BottomToolbar() {
           ))}
         </div>
 
+        {/* 1-Click Toggle: Realistic Stadium 3D vs Holo Tactical 3D */}
         <button
           onClick={toggleHoloMode}
-          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer whitespace-nowrap ${
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer whitespace-nowrap transition flex items-center gap-1.5 ${
             holoMode
-              ? "bg-cyan-500/20 text-cyan-300 border-cyan-500/40"
-              : "bg-emerald-500/15 text-emerald-300 border-emerald-500/30"
+              ? "bg-cyan-500/20 text-cyan-300 border-cyan-400/50 shadow-lg shadow-cyan-950/40"
+              : "bg-emerald-500/20 text-emerald-300 border-emerald-400/50 shadow-lg shadow-emerald-950/40"
           }`}
-          title="Toggle Holographic Blueprint vs Classic Grass Turf"
+          title="Switch between Photorealistic Stadium Mode and Holographic Blueprint Mode"
         >
-          {holoMode ? "Holo 3D" : "Turf 3D"}
+          <span className={`w-2 h-2 rounded-full ${holoMode ? "bg-cyan-400 animate-pulse" : "bg-emerald-400"}`} />
+          {holoMode ? "Holo Blueprint 3D" : "Realistic Stadium 3D"}
         </button>
 
         <button

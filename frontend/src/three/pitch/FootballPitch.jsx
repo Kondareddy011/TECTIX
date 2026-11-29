@@ -1,6 +1,7 @@
 import React, { useMemo } from "react";
 import * as THREE from "three";
 import { Line } from "@react-three/drei";
+import StadiumEnvironment from "./StadiumEnvironment";
 import { PITCH_LENGTH, PITCH_WIDTH } from "../../data/fallbackFootballData";
 import { useTactixStore } from "../../store/useTactixStore";
 
@@ -13,60 +14,108 @@ function createArcPoints(cx, cz, radius, startAngle, endAngle, segments = 32) {
   return pts;
 }
 
-function Goal({ xPos, flip = 1, holoMode = true }) {
+function Goal({ xPos, flip = 1, holoMode = false }) {
   const goalWidth = 7.32;
   const goalHeight = 2.44;
-  const goalDepth = 2.2;
+  const goalDepth = 2.3;
   const halfW = goalWidth / 2;
-  const frameColor = holoMode ? "#22d3ee" : "#f8fafc";
+  const frameColor = holoMode ? "#22d3ee" : "#ffffff";
   const netColor = holoMode ? "#22d3ee" : "#e2e8f0";
 
   return (
     <group position={[xPos, 0, 0]}>
-      {/* Posts & Crossbar */}
-      <mesh position={[0, goalHeight / 2, -halfW]}>
-        <cylinderGeometry args={[0.075, 0.075, goalHeight, 12]} />
-        <meshStandardMaterial color={frameColor} emissive={holoMode ? "#06b6d4" : "#000000"} emissiveIntensity={holoMode ? 1.4 : 0} />
+      {/* Upright Posts & Crossbar */}
+      <mesh position={[0, goalHeight / 2, -halfW]} castShadow>
+        <cylinderGeometry args={[0.07, 0.07, goalHeight, 16]} />
+        <meshStandardMaterial
+          color={frameColor}
+          roughness={holoMode ? 0.3 : 0.2}
+          metalness={holoMode ? 0.1 : 0.65}
+          emissive={holoMode ? "#06b6d4" : "#ffffff"}
+          emissiveIntensity={holoMode ? 1.5 : 0.08}
+        />
       </mesh>
-      <mesh position={[0, goalHeight / 2, halfW]}>
-        <cylinderGeometry args={[0.075, 0.075, goalHeight, 12]} />
-        <meshStandardMaterial color={frameColor} emissive={holoMode ? "#06b6d4" : "#000000"} emissiveIntensity={holoMode ? 1.4 : 0} />
+      <mesh position={[0, goalHeight / 2, halfW]} castShadow>
+        <cylinderGeometry args={[0.07, 0.07, goalHeight, 16]} />
+        <meshStandardMaterial
+          color={frameColor}
+          roughness={holoMode ? 0.3 : 0.2}
+          metalness={holoMode ? 0.1 : 0.65}
+          emissive={holoMode ? "#06b6d4" : "#ffffff"}
+          emissiveIntensity={holoMode ? 1.5 : 0.08}
+        />
       </mesh>
-      <mesh position={[0, goalHeight, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.075, 0.075, goalWidth + 0.14, 12]} />
-        <meshStandardMaterial color={frameColor} emissive={holoMode ? "#06b6d4" : "#000000"} emissiveIntensity={holoMode ? 1.4 : 0} />
+      <mesh position={[0, goalHeight, 0]} rotation={[Math.PI / 2, 0, 0]} castShadow>
+        <cylinderGeometry args={[0.07, 0.07, goalWidth + 0.14, 16]} />
+        <meshStandardMaterial
+          color={frameColor}
+          roughness={holoMode ? 0.3 : 0.2}
+          metalness={holoMode ? 0.1 : 0.65}
+          emissive={holoMode ? "#06b6d4" : "#ffffff"}
+          emissiveIntensity={holoMode ? 1.5 : 0.08}
+        />
       </mesh>
 
-      {/* Back Frame */}
-      <mesh position={[flip * goalDepth, goalHeight / 2, -halfW]}>
-        <cylinderGeometry args={[0.045, 0.045, goalHeight, 8]} />
-        <meshBasicMaterial color={frameColor} />
+      {/* Back Support Stanchions / Struts */}
+      <mesh position={[flip * (goalDepth * 0.7), goalHeight * 0.52, -halfW]} rotation={[0, 0, -flip * 0.62]}>
+        <cylinderGeometry args={[0.035, 0.035, goalDepth * 1.15, 8]} />
+        <meshStandardMaterial color={holoMode ? frameColor : "#64748b"} metalness={0.6} />
       </mesh>
-      <mesh position={[flip * goalDepth, goalHeight / 2, halfW]}>
-        <cylinderGeometry args={[0.045, 0.045, goalHeight, 8]} />
-        <meshBasicMaterial color={frameColor} />
-      </mesh>
-      <mesh position={[flip * goalDepth, goalHeight, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <cylinderGeometry args={[0.045, 0.045, goalWidth, 8]} />
-        <meshBasicMaterial color={frameColor} />
+      <mesh position={[flip * (goalDepth * 0.7), goalHeight * 0.52, halfW]} rotation={[0, 0, -flip * 0.62]}>
+        <cylinderGeometry args={[0.035, 0.035, goalDepth * 1.15, 8]} />
+        <meshStandardMaterial color={holoMode ? frameColor : "#64748b"} metalness={0.6} />
       </mesh>
 
-      {/* Holographic Grid Net Panels */}
+      {/* Bottom Ground Frame */}
+      <mesh position={[flip * (goalDepth / 2), 0.04, -halfW]}>
+        <cylinderGeometry args={[0.035, 0.035, goalDepth, 8]} rotation={[0, 0, Math.PI / 2]} />
+        <meshStandardMaterial color={holoMode ? frameColor : "#475569"} metalness={0.5} />
+      </mesh>
+      <mesh position={[flip * (goalDepth / 2), 0.04, halfW]}>
+        <cylinderGeometry args={[0.035, 0.035, goalDepth, 8]} rotation={[0, 0, Math.PI / 2]} />
+        <meshStandardMaterial color={holoMode ? frameColor : "#475569"} metalness={0.5} />
+      </mesh>
+      <mesh position={[flip * goalDepth, 0.04, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[0.035, 0.035, goalWidth, 8]} />
+        <meshStandardMaterial color={holoMode ? frameColor : "#475569"} metalness={0.5} />
+      </mesh>
+
+      {/* 3D Net Geometry Panels (Back, Top, Sides) */}
       <mesh position={[flip * goalDepth, goalHeight / 2, 0]}>
         <boxGeometry args={[0.02, goalHeight, goalWidth]} />
-        <meshBasicMaterial color={netColor} transparent opacity={holoMode ? 0.32 : 0.18} wireframe />
+        <meshBasicMaterial
+          color={netColor}
+          transparent
+          opacity={holoMode ? 0.36 : 0.22}
+          wireframe
+        />
       </mesh>
       <mesh position={[(flip * goalDepth) / 2, goalHeight, 0]}>
         <boxGeometry args={[goalDepth, 0.02, goalWidth]} />
-        <meshBasicMaterial color={netColor} transparent opacity={holoMode ? 0.32 : 0.18} wireframe />
+        <meshBasicMaterial
+          color={netColor}
+          transparent
+          opacity={holoMode ? 0.36 : 0.22}
+          wireframe
+        />
       </mesh>
       <mesh position={[(flip * goalDepth) / 2, goalHeight / 2, -halfW]}>
         <boxGeometry args={[goalDepth, goalHeight, 0.02]} />
-        <meshBasicMaterial color={netColor} transparent opacity={holoMode ? 0.32 : 0.18} wireframe />
+        <meshBasicMaterial
+          color={netColor}
+          transparent
+          opacity={holoMode ? 0.36 : 0.22}
+          wireframe
+        />
       </mesh>
       <mesh position={[(flip * goalDepth) / 2, goalHeight / 2, halfW]}>
         <boxGeometry args={[goalDepth, goalHeight, 0.02]} />
-        <meshBasicMaterial color={netColor} transparent opacity={holoMode ? 0.32 : 0.18} wireframe />
+        <meshBasicMaterial
+          color={netColor}
+          transparent
+          opacity={holoMode ? 0.36 : 0.22}
+          wireframe
+        />
       </mesh>
     </group>
   );
@@ -77,25 +126,40 @@ export default function FootballPitch() {
   const halfL = PITCH_LENGTH / 2; // 52.5
   const halfW = PITCH_WIDTH / 2; // 34.0
 
+  // High-fidelity procedural pitch grass texture with alternating mower bands & subtle noise
   const grassTexture = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 1024;
     canvas.height = 512;
     const ctx = canvas.getContext("2d");
+
+    // 18 precision mown turf stripes (alternating emerald deep green)
     const stripes = 18;
     const stripeW = canvas.width / stripes;
     for (let i = 0; i < stripes; i++) {
-      ctx.fillStyle = i % 2 === 0 ? "#166534" : "#15803d";
+      ctx.fillStyle = i % 2 === 0 ? "#135429" : "#196634";
       ctx.fillRect(i * stripeW, 0, stripeW + 1, canvas.height);
     }
+
+    // Add delicate micro-stipple turf grain texture
+    const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = imgData.data;
+    for (let p = 0; p < data.length; p += 4) {
+      const noise = (Math.random() - 0.5) * 14;
+      data[p] = Math.max(0, Math.min(255, data[p] + noise * 0.4));
+      data[p + 1] = Math.max(0, Math.min(255, data[p + 1] + noise));
+      data[p + 2] = Math.max(0, Math.min(255, data[p + 2] + noise * 0.3));
+    }
+    ctx.putImageData(imgData, 0, 0);
+
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = 8;
     return tex;
   }, []);
 
-  const lineColor = holoMode ? "#22d3ee" : "#f8fafc";
-  const lineWidth = holoMode ? 2.6 : 2.2;
+  const lineColor = holoMode ? "#22d3ee" : "#ffffff";
+  const lineWidth = holoMode ? 2.8 : 2.4;
 
   const gridLines = useMemo(() => {
     const lines = [];
@@ -165,37 +229,36 @@ export default function FootballPitch() {
 
   const corners = useMemo(
     () => [
-      createArcPoints(-halfL, -halfW, 1.3, 0, Math.PI / 2, 12),
-      createArcPoints(halfL, -halfW, 1.3, Math.PI / 2, Math.PI, 12),
-      createArcPoints(halfL, halfW, 1.3, Math.PI, Math.PI * 1.5, 12),
-      createArcPoints(-halfL, halfW, 1.3, Math.PI * 1.5, Math.PI * 2, 12),
+      createArcPoints(-halfL, -halfW, 1.2, 0, Math.PI / 2, 12),
+      createArcPoints(halfL, -halfW, 1.2, Math.PI / 2, Math.PI, 12),
+      createArcPoints(halfL, halfW, 1.2, Math.PI, Math.PI * 1.5, 12),
+      createArcPoints(-halfL, halfW, 1.2, Math.PI * 1.5, Math.PI * 2, 12),
     ],
     [halfL, halfW]
   );
 
   return (
     <group>
-      {/* Outer Space/Stadium Base */}
-      {!holoMode && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.05, 0]} receiveShadow>
-          <planeGeometry args={[128, 88]} />
-          <meshStandardMaterial color="#0f172a" roughness={0.95} />
-        </mesh>
-      )}
+      {/* 3D Stadium Surrounding the Pitch (in Realistic Mode) */}
+      {!holoMode && <StadiumEnvironment />}
 
-      {/* Main 105m x 68m Pitch Plane */}
+      {/* Main 105m x 68m Regulation Pitch Surface */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[PITCH_LENGTH, PITCH_WIDTH]} />
         {holoMode ? (
           <meshStandardMaterial
             color="#041021"
-            emissive="#03152a"
-            emissiveIntensity={0.45}
-            roughness={0.6}
-            metalness={0.2}
+            emissive="#021428"
+            emissiveIntensity={0.65}
+            roughness={0.5}
+            metalness={0.25}
           />
         ) : (
-          <meshStandardMaterial map={grassTexture} roughness={0.85} metalness={0.02} />
+          <meshStandardMaterial
+            map={grassTexture}
+            roughness={0.78}
+            metalness={0.08}
+          />
         )}
       </mesh>
 
@@ -206,26 +269,35 @@ export default function FootballPitch() {
             key={`grid-${idx}`}
             points={pts}
             color="#0ea5e9"
-            lineWidth={1}
+            lineWidth={1.2}
             transparent
-            opacity={0.16}
+            opacity={0.18}
           />
         ))}
 
-      {/* Corner Poles */}
+      {/* 4 Corner Flagpoles with Pennants */}
       {[
-        [-halfL, 1.1, -halfW],
-        [halfL, 1.1, -halfW],
-        [halfL, 1.1, halfW],
-        [-halfL, 1.1, halfW],
-      ].map((pos, idx) => (
-        <mesh key={`flag-${idx}`} position={pos}>
-          <cylinderGeometry args={[0.05, 0.05, 2.2, 8]} />
-          <meshBasicMaterial color={lineColor} transparent opacity={0.65} />
-        </mesh>
+        [-halfL, -halfW],
+        [halfL, -halfW],
+        [halfL, halfW],
+        [-halfL, halfW],
+      ].map(([fx, fz], idx) => (
+        <group key={`corner-flag-${idx}`} position={[fx, 0, fz]}>
+          <mesh position={[0, 0.8, 0]}>
+            <cylinderGeometry args={[0.03, 0.03, 1.6, 8]} />
+            <meshStandardMaterial color={holoMode ? "#22d3ee" : "#facc15"} metalness={0.4} />
+          </mesh>
+          <mesh position={[0.16, 1.45, 0]}>
+            <planeGeometry args={[0.32, 0.22]} />
+            <meshStandardMaterial
+              color={holoMode ? "#22d3ee" : "#ef4444"}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        </group>
       ))}
 
-      {/* Glowing FIFA Pitch Markings */}
+      {/* Regulation Pitch Markings */}
       <Line points={outerBoundary} color={lineColor} lineWidth={lineWidth} />
       <Line points={halfwayLine} color={lineColor} lineWidth={lineWidth} />
       <Line points={centerCircle} color={lineColor} lineWidth={lineWidth} />
@@ -239,19 +311,19 @@ export default function FootballPitch() {
         <Line key={i} points={pts} color={lineColor} lineWidth={lineWidth} />
       ))}
 
-      {/* Center & Penalty spots */}
+      {/* Penalty Spots & Center Kickoff Spot */}
       {[
         [0, 0.04, 0],
         [-halfL + 11, 0.04, 0],
         [halfL - 11, 0.04, 0],
       ].map((pos, idx) => (
         <mesh key={idx} position={pos} rotation={[-Math.PI / 2, 0, 0]}>
-          <circleGeometry args={[0.28, 16]} />
+          <circleGeometry args={[0.26, 16]} />
           <meshBasicMaterial color={lineColor} />
         </mesh>
       ))}
 
-      {/* Home goal (-X) & Away goal (+X) */}
+      {/* Goals */}
       <Goal xPos={-halfL} flip={-1} holoMode={holoMode} />
       <Goal xPos={halfL} flip={1} holoMode={holoMode} />
     </group>

@@ -49,30 +49,41 @@ export default function SceneManager() {
       <Canvas
         shadows
         dpr={[1, 2]}
-        camera={{ position: [0, 52, 58], fov: 45, near: 0.5, far: 450 }}
+        camera={{ position: [0, 48, 54], fov: 45, near: 0.5, far: 500 }}
         onPointerMissed={() => setIsDraggingPlayer(false)}
       >
-        <color attach="background" args={[holoMode ? "#02060f" : "#070b14"]} />
-        <fog attach="fog" args={[holoMode ? "#02060f" : "#070b14", 130, 290]} />
+        <color attach="background" args={[holoMode ? "#02060f" : "#050912"]} />
+        <fog attach="fog" args={[holoMode ? "#02060f" : "#050912", holoMode ? 140 : 190, holoMode ? 320 : 440]} />
 
         {holoMode && (
-          <Stars radius={150} depth={55} count={1600} factor={3.2} saturation={0} fade speed={0.4} />
+          <Stars radius={160} depth={55} count={1800} factor={3.5} saturation={0} fade speed={0.4} />
         )}
 
-        <ambientLight intensity={holoMode ? 0.5 : 0.65} />
-        <hemisphereLight args={[holoMode ? "#67e8f9" : "#e2e8f0", "#020617", 0.55]} />
+        <ambientLight intensity={holoMode ? 0.55 : 0.72} />
+        <hemisphereLight args={[holoMode ? "#67e8f9" : "#e2e8f0", "#020617", 0.6]} />
+
+        {/* Main Stadium Floodlights */}
         <directionalLight
-          position={[35, 65, 32]}
-          intensity={holoMode ? 1.15 : 1.35}
+          position={[45, 68, 38]}
+          intensity={holoMode ? 1.2 : 1.6}
           castShadow
           shadow-mapSize-width={2048}
           shadow-mapSize-height={2048}
-          shadow-camera-left={-65}
-          shadow-camera-right={65}
-          shadow-camera-top={45}
-          shadow-camera-bottom={-45}
+          shadow-camera-left={-70}
+          shadow-camera-right={70}
+          shadow-camera-top={50}
+          shadow-camera-bottom={-50}
         />
-        <directionalLight position={[-40, 45, -25]} intensity={0.55} color="#22d3ee" />
+        <directionalLight
+          position={[-45, 65, -35]}
+          intensity={holoMode ? 0.6 : 1.2}
+          color={holoMode ? "#22d3ee" : "#f1f5f9"}
+        />
+        <directionalLight
+          position={[0, 50, -45]}
+          intensity={0.5}
+          color="#38bdf8"
+        />
 
         <FootballPitch />
         <HeatmapRenderer />

@@ -1,5 +1,5 @@
 import React from "react";
-import { Camera, Compass, Eye, Layers, Lightbulb, MapPin, Play, Pause, RotateCcw, Zap } from "lucide-react";
+import { Camera, Compass, Eye, Layers, Lightbulb, MapPin, Play, Pause, RotateCcw, Sun, Zap } from "lucide-react";
 import { useTactixStore } from "../../store/useTactixStore";
 
 export default function BottomToolbar() {
@@ -13,12 +13,14 @@ export default function BottomToolbar() {
 
   const cameraSystemMode = useTactixStore((s) => s.cameraSystemMode);
   const cameraTarget = useTactixStore((s) => s.cameraTarget);
+  const lightingMode = useTactixStore((s) => s.lightingMode);
   const showEnvironmentStands = useTactixStore((s) => s.showEnvironmentStands);
   const showEnvironmentLighting = useTactixStore((s) => s.showEnvironmentLighting);
 
   const setTacticalMode = useTactixStore((s) => s.setTacticalMode);
   const setCameraSystemMode = useTactixStore((s) => s.setCameraSystemMode);
   const setCameraTarget = useTactixStore((s) => s.setCameraTarget);
+  const toggleLightingMode = useTactixStore((s) => s.toggleLightingMode);
   const toggleEnvironmentStands = useTactixStore((s) => s.toggleEnvironmentStands);
   const toggleEnvironmentLighting = useTactixStore((s) => s.toggleEnvironmentLighting);
 
@@ -180,6 +182,20 @@ export default function BottomToolbar() {
         >
           <Lightbulb className="w-3 h-3 text-amber-400" />
           Lights
+        </button>
+
+        {/* Toggle Lighting Mode (Night vs Day) */}
+        <button
+          onClick={toggleLightingMode}
+          className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer flex items-center gap-1 ${
+            lightingMode === "night"
+              ? "bg-slate-800 text-sky-200 border-slate-700"
+              : "bg-amber-500/20 text-amber-200 border-amber-500/40"
+          }`}
+          title="Toggle Day Sun vs Night Floodlights"
+        >
+          <Sun className="w-3 h-3 text-amber-400" />
+          {lightingMode === "night" ? "Night" : "Day"}
         </button>
 
         {/* Coordinate System Badge */}

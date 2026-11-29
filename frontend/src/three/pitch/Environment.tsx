@@ -8,6 +8,7 @@ interface EnvironmentProps {
   showLighting?: boolean;
   showMarkings?: boolean;
   showGoals?: boolean;
+  lightingMode?: "night" | "day";
 }
 
 export default function Environment({
@@ -15,6 +16,7 @@ export default function Environment({
   showLighting = true,
   showMarkings = true,
   showGoals = true,
+  lightingMode = "night",
 }: EnvironmentProps) {
   return (
     <group name="TactixEnvironment">
@@ -25,7 +27,7 @@ export default function Environment({
       {showStadium && <Stadium />}
 
       {/* 3. PBR Stadium Floodlight Towers & Optimized Iris Xe Lighting Setup */}
-      {showLighting && <StadiumLighting />}
+      {showLighting && <StadiumLighting mode={lightingMode} />}
     </group>
   );
 }

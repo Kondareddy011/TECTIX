@@ -4,16 +4,27 @@ import { OrthographicCamera, PerspectiveCamera, OrbitControls } from "@react-thr
 import { useFrame } from "@react-three/fiber";
 
 export type CameraSystemMode = "tactical" | "match";
+export type CameraPreset = "broadcast" | "topdown" | "north_goal" | "south_goal" | "corner";
 
 export interface CameraManagerProps {
   mode: CameraSystemMode;
   target?: [number, number, number];
+  preset?: CameraPreset;
   enableDamping?: boolean;
 }
+
+const PRESET_POSITIONS: Record<CameraPreset, [number, number, number]> = {
+  broadcast: [52, 28, 0],
+  topdown: [0.01, 120, 0.01],
+  north_goal: [0, 18, -68],
+  south_goal: [0, 18, 68],
+  corner: [38, 12, 58],
+};
 
 export default function CameraManager({
   mode = "match",
   target = [0, 0, 0],
+  preset = "broadcast",
   enableDamping = true,
 }: CameraManagerProps) {
   const orthoControlsRef = useRef<any>(null);
@@ -25,12 +36,11 @@ export default function CameraManager({
     currentTargetPos.current.set(...target);
   }, [target]);
 
-  // Smooth camera following in Match Mode
+  // Smooth camera following and transition in Match Mode
   useFrame((_, delta) => {
     if (mode === "match" && perspectiveControlsRef.current) {
       const controls = perspectiveControlsRef.current;
       const targetVec = new THREE.Vector3(...target);
-      // Smoothly lerp controls target towards follow target
       controls.target.lerp(targetVec, Math.min(1, delta * 3.5));
       controls.update();
     }
@@ -43,7 +53,7 @@ export default function CameraManager({
         <>
           <OrthographicCamera
             makeDefault
-            position={[0.01, 120, 0.01]}
+            position={PRESET_POSITIONS.topdown}
             zoom={7.2}
             near={0.5}
             far={600}
@@ -58,7 +68,7 @@ export default function CameraManager({
             enableDamping={enableDamping}
             dampingFactor={0.08}
             minZoom={3.5}
-            maxZoom={25.0}
+            maxZoom={26.0}
             target={[0, 0, 0]}
           />
         </>
@@ -67,7 +77,7 @@ export default function CameraManager({
         <>
           <PerspectiveCamera
             makeDefault
-            position={[52, 28, 0]}
+            position={PRESET_POSITIONS[preset] || PRESET_POSITIONS.broadcast}
             fov={45}
             near={0.5}
             far={600}

@@ -1,6 +1,6 @@
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import * as THREE from "three";
-import { Line } from "@react-three/drei";
+import { Line, Html } from "@react-three/drei";
 
 /**
  * Standard Regulation Football Pitch Dimensions:
@@ -76,8 +76,9 @@ export default function PitchMarkings({
   const northSpotZ = -hL + psDist; // -41.5m
   const southSpotZ = hL - psDist; // +41.5m
 
+  const [hoveredZone, setHoveredZone] = useState<string | null>(null);
+
   // 1. Outer boundary touchlines and goal lines:
-  // Starts at (-hW, -hL) -> (hW, -hL) -> (hW, hL) -> (-hW, hL) -> (-hW, -hL)
   const boundaryPoints: [number, number, number][] = useMemo(
     () => [
       [-hW, 0.02, -hL],
@@ -149,8 +150,6 @@ export default function PitchMarkings({
   );
 
   // 8. Penalty Arcs (D-Arcs, R = 9.15m from spot, outside penalty box)
-  // Distance from spot to box line is 5.5m (41.5 - 36.0 = 5.5m)
-  // cos(theta) = 5.5 / 9.15 => theta ≈ 0.925 radians
   const northArcPoints = useMemo(
     () => generateArcPoints(0, northSpotZ, paR, -0.925, 0.925, 24),
     [northSpotZ, paR]
@@ -164,13 +163,9 @@ export default function PitchMarkings({
   // 9. Corner Arcs (R = 1.0m inside each of the 4 corners)
   const cornerArcs = useMemo(
     () => [
-      // Top-Left corner: (-hW, -hL)
       generateArcPoints(-hW, -hL, crR, 0, Math.PI / 2, 16),
-      // Top-Right corner: (hW, -hL)
       generateArcPoints(hW, -hL, crR, -Math.PI / 2, 0, 16),
-      // Bottom-Left corner: (-hW, hL)
       generateArcPoints(-hW, hL, crR, Math.PI / 2, Math.PI, 16),
-      // Bottom-Right corner: (hW, hL)
       generateArcPoints(hW, hL, crR, Math.PI, Math.PI * 1.5, 16),
     ],
     [hW, hL, crR]
@@ -184,41 +179,85 @@ export default function PitchMarkings({
       {/* Halfway Line */}
       <Line points={halfwayPoints} color={color} lineWidth={lineWidth} />
 
-      {/* Centre Circle */}
-      <Line points={centreCirclePoints} color={color} lineWidth={lineWidth} />
-
-      {/* Centre Spot (radius 0.15m) */}
-      <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.15, 24]} />
-        <meshBasicMaterial color={color} />
-      </mesh>
+      {/* Centre Circle (interactive inspection zone) */}
+      <group
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredZone("centre");
+        }}
+        onPointerOut={() => setHoveredZone(null)}
+      >
+        <Line points={centreCirclePoints} color={color} lineWidth={lineWidth} />
+        {/* Centre Spot (radius 0.15m) */}
+        <mesh position={[0, 0.025, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.15, 24]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+        {hoveredZone === "centre" && (
+          <Html position={[0, 2.2, 0]} center distanceFactor={45} style={{ pointerEvents: "none" }}>
+            <div className="px-3 py-1.5 rounded-lg bg-slate-950/90 border border-cyan-400 text-cyan-200 text-xs font-mono font-bold whitespace-nowrap shadow-xl">
+              ⚽ Centre Circle: Radius 9.15m · (X: 0, Z: 0)
+            </div>
+          </Html>
+        )}
+      </group>
 
       {/* North Penalty Box & Goal Area */}
-      <Line points={northPenaltyPoints} color={color} lineWidth={lineWidth} />
-      <Line points={northGoalAreaPoints} color={color} lineWidth={lineWidth} />
-      <Line points={northArcPoints} color={color} lineWidth={lineWidth} />
-      {/* North Penalty Spot */}
-      <mesh position={[0, 0.025, northSpotZ]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.15, 24]} />
-        <meshBasicMaterial color={color} />
-      </mesh>
+      <group
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredZone("north_box");
+        }}
+        onPointerOut={() => setHoveredZone(null)}
+      >
+        <Line points={northPenaltyPoints} color={color} lineWidth={lineWidth} />
+        <Line points={northGoalAreaPoints} color={color} lineWidth={lineWidth} />
+        <Line points={northArcPoints} color={color} lineWidth={lineWidth} />
+        {/* North Penalty Spot */}
+        <mesh position={[0, 0.025, northSpotZ]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.15, 24]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+        {hoveredZone === "north_box" && (
+          <Html position={[0, 2.2, northSpotZ]} center distanceFactor={45} style={{ pointerEvents: "none" }}>
+            <div className="px-3 py-1.5 rounded-lg bg-slate-950/90 border border-emerald-400 text-emerald-200 text-xs font-mono font-bold whitespace-nowrap shadow-xl">
+              🥅 North Penalty Area: 40.32m × 16.5m · Spot at (0, -41.5m)
+            </div>
+          </Html>
+        )}
+      </group>
 
       {/* South Penalty Box & Goal Area */}
-      <Line points={southPenaltyPoints} color={color} lineWidth={lineWidth} />
-      <Line points={southGoalAreaPoints} color={color} lineWidth={lineWidth} />
-      <Line points={southArcPoints} color={color} lineWidth={lineWidth} />
-      {/* South Penalty Spot */}
-      <mesh position={[0, 0.025, southSpotZ]} rotation={[-Math.PI / 2, 0, 0]}>
-        <circleGeometry args={[0.15, 24]} />
-        <meshBasicMaterial color={color} />
-      </mesh>
+      <group
+        onPointerOver={(e) => {
+          e.stopPropagation();
+          setHoveredZone("south_box");
+        }}
+        onPointerOut={() => setHoveredZone(null)}
+      >
+        <Line points={southPenaltyPoints} color={color} lineWidth={lineWidth} />
+        <Line points={southGoalAreaPoints} color={color} lineWidth={lineWidth} />
+        <Line points={southArcPoints} color={color} lineWidth={lineWidth} />
+        {/* South Penalty Spot */}
+        <mesh position={[0, 0.025, southSpotZ]} rotation={[-Math.PI / 2, 0, 0]}>
+          <circleGeometry args={[0.15, 24]} />
+          <meshBasicMaterial color={color} />
+        </mesh>
+        {hoveredZone === "south_box" && (
+          <Html position={[0, 2.2, southSpotZ]} center distanceFactor={45} style={{ pointerEvents: "none" }}>
+            <div className="px-3 py-1.5 rounded-lg bg-slate-950/90 border border-emerald-400 text-emerald-200 text-xs font-mono font-bold whitespace-nowrap shadow-xl">
+              🥅 South Penalty Area: 40.32m × 16.5m · Spot at (0, +41.5m)
+            </div>
+          </Html>
+        )}
+      </group>
 
       {/* 4 Corner Arcs */}
       {cornerArcs.map((arcPoints, index) => (
         <Line key={`corner-arc-${index}`} points={arcPoints} color={color} lineWidth={lineWidth} />
       ))}
 
-      {/* 4 Corner Flags */}
+      {/* 4 Corner Flags with waving cloth */}
       {[
         [-hW, -hL],
         [hW, -hL],
@@ -226,12 +265,12 @@ export default function PitchMarkings({
         [hW, hL],
       ].map(([flagX, flagZ], idx) => (
         <group key={`corner-flag-${idx}`} position={[flagX, 0, flagZ]}>
-          {/* Flagpole: Height 1.55m, radius 0.025m */}
+          {/* Flagpole: Height 1.55m */}
           <mesh position={[0, 0.775, 0]} castShadow>
             <cylinderGeometry args={[0.025, 0.025, 1.55, 12]} />
             <meshStandardMaterial color="#facc15" roughness={0.3} metalness={0.2} />
           </mesh>
-          {/* Flag Cloth (Yellow/Red checkered pattern) */}
+          {/* Flag Cloth (Red) */}
           <mesh position={[0.18, 1.38, 0]}>
             <planeGeometry args={[0.36, 0.24]} />
             <meshStandardMaterial

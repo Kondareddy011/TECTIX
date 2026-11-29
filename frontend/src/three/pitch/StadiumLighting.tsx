@@ -4,9 +4,10 @@ import * as THREE from "three";
 interface PylonProps {
   position: [number, number, number];
   targetPosition?: [number, number, number];
+  isNight?: boolean;
 }
 
-function FloodlightTower({ position, targetPosition = [0, 0, 0] }: PylonProps) {
+function FloodlightTower({ position, targetPosition = [0, 0, 0], isNight = true }: PylonProps) {
   const height = 28.0;
   const rackWidth = 8.0;
   const rackHeight = 4.0;
@@ -54,47 +55,60 @@ function FloodlightTower({ position, targetPosition = [0, 0, 0] }: PylonProps) {
           [-1.3, -0.4, 0.4, 1.3].map((fy, fyi) => (
             <mesh key={`lamp-${fi}-${fyi}`} position={[fx, fy, 0.22]}>
               <boxGeometry args={[1.1, 0.65, 0.12]} />
-              <meshBasicMaterial color="#ffffff" />
+              <meshBasicMaterial color={isNight ? "#ffffff" : "#cbd5e1"} />
             </mesh>
           ))
         )}
 
-        {/* SpotLight for localized turf brilliance */}
-        <spotLight
-          position={[0, 0, 0.4]}
-          intensity={16}
-          distance={130}
-          angle={Math.PI / 4.4}
-          penumbra={0.6}
-          color="#f8fafc"
-        />
+        {/* SpotLight for localized turf brilliance (active in night mode) */}
+        {isNight && (
+          <spotLight
+            position={[0, 0, 0.4]}
+            intensity={18}
+            distance={135}
+            angle={Math.PI / 4.4}
+            penumbra={0.6}
+            color="#f8fafc"
+          />
+        )}
 
         {/* Soft atmospheric light cone */}
-        <mesh geometry={coneGeometry} position={[0, 0, 0.3]} rotation={[Math.PI / 2.7, 0, 0]}>
-          <meshBasicMaterial
-            color="#e2e8f0"
-            transparent
-            opacity={0.065}
-            side={THREE.DoubleSide}
-            depthWrite={false}
-          />
-        </mesh>
+        {isNight && (
+          <mesh geometry={coneGeometry} position={[0, 0, 0.3]} rotation={[Math.PI / 2.7, 0, 0]}>
+            <meshBasicMaterial
+              color="#e2e8f0"
+              transparent
+              opacity={0.065}
+              side={THREE.DoubleSide}
+              depthWrite={false}
+            />
+          </mesh>
+        )}
       </group>
     </group>
   );
 }
 
-export default function StadiumLighting() {
+interface StadiumLightingProps {
+  mode?: "night" | "day";
+}
+
+export default function StadiumLighting({ mode = "night" }: StadiumLightingProps) {
+  const isNight = mode === "night";
+
   return (
     <group name="StadiumLighting">
       {/* Ambient and Hemisphere illumination tuned for Intel Iris Xe */}
-      <ambientLight intensity={0.68} />
-      <hemisphereLight args={["#e2e8f0", "#020617", 0.6]} />
+      <ambientLight intensity={isNight ? 0.68 : 0.95} />
+      <hemisphereLight
+        args={[isNight ? "#e2e8f0" : "#bae6fd", isNight ? "#020617" : "#14532d", isNight ? 0.6 : 0.75]}
+      />
 
-      {/* Primary Key Sun/Stadium Directional Light with single shadow map for 60 FPS */}
+      {/* Primary Key Directional Light with single shadow map for 60 FPS */}
       <directionalLight
-        position={[38, 58, 48]}
-        intensity={1.5}
+        position={isNight ? [38, 58, 48] : [55, 75, 35]}
+        intensity={isNight ? 1.5 : 2.2}
+        color={isNight ? "#ffffff" : "#fffbeb"}
         castShadow
         shadow-mapSize-width={2048}
         shadow-mapSize-height={2048}
@@ -107,18 +121,22 @@ export default function StadiumLighting() {
         shadow-bias={-0.0003}
       />
 
-      {/* Secondary Fill Directional Light (no shadow overhead) */}
-      <directionalLight position={[-38, 54, -48]} intensity={1.1} color="#f1f5f9" />
+      {/* Secondary Fill Directional Light */}
+      <directionalLight
+        position={[-38, 54, -48]}
+        intensity={isNight ? 1.1 : 0.8}
+        color={isNight ? "#f1f5f9" : "#e0f2fe"}
+      />
 
       {/* 4 Corner Floodlight Masts */}
       {/* North-West Tower */}
-      <FloodlightTower position={[-44, 0, -62]} targetPosition={[0, 0, 0]} />
+      <FloodlightTower position={[-44, 0, -62]} targetPosition={[0, 0, 0]} isNight={isNight} />
       {/* North-East Tower */}
-      <FloodlightTower position={[44, 0, -62]} targetPosition={[0, 0, 0]} />
+      <FloodlightTower position={[44, 0, -62]} targetPosition={[0, 0, 0]} isNight={isNight} />
       {/* South-West Tower */}
-      <FloodlightTower position={[-44, 0, 62]} targetPosition={[0, 0, 0]} />
+      <FloodlightTower position={[-44, 0, 62]} targetPosition={[0, 0, 0]} isNight={isNight} />
       {/* South-East Tower */}
-      <FloodlightTower position={[44, 0, 62]} targetPosition={[0, 0, 0]} />
+      <FloodlightTower position={[44, 0, 62]} targetPosition={[0, 0, 0]} isNight={isNight} />
     </group>
   );
 }

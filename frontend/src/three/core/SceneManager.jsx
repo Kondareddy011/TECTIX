@@ -36,8 +36,11 @@ export default function SceneManager() {
   const holoMode = useTactixStore((s) => s.holoMode);
   const cameraSystemMode = useTactixStore((s) => s.cameraSystemMode);
   const cameraTarget = useTactixStore((s) => s.cameraTarget);
+  const lightingMode = useTactixStore((s) => s.lightingMode);
   const showEnvironmentStands = useTactixStore((s) => s.showEnvironmentStands);
   const showEnvironmentLighting = useTactixStore((s) => s.showEnvironmentLighting);
+
+  const isDay = lightingMode === "day";
 
   return (
     <div className="w-full h-full relative bg-[#02060f] select-none">
@@ -46,10 +49,14 @@ export default function SceneManager() {
         dpr={[1, 2]}
         gl={{ antialias: true, powerPreference: "high-performance" }}
       >
-        <color attach="background" args={[holoMode ? "#02060f" : "#050a14"]} />
+        <color attach="background" args={[holoMode ? "#02060f" : isDay ? "#38bdf8" : "#050a14"]} />
         <fog
           attach="fog"
-          args={[holoMode ? "#02060f" : "#050a14", holoMode ? 140 : 160, holoMode ? 320 : 420]}
+          args={[
+            holoMode ? "#02060f" : isDay ? "#bae6fd" : "#050a14",
+            holoMode ? 140 : 160,
+            holoMode ? 320 : 420,
+          ]}
         />
 
         {holoMode && (
@@ -62,6 +69,7 @@ export default function SceneManager() {
           showLighting={showEnvironmentLighting}
           showMarkings={true}
           showGoals={true}
+          lightingMode={lightingMode}
         />
 
         {/* Dual Camera System: Tactical (Orthographic) vs Match (Perspective) */}

@@ -1,36 +1,33 @@
 import React from "react";
-import { Camera, GitCompare, Pause, Play, RotateCcw, Zap } from "lucide-react";
+import { Camera, Compass, Eye, Layers, Lightbulb, MapPin, Play, Pause, RotateCcw, Zap } from "lucide-react";
 import { useTactixStore } from "../../store/useTactixStore";
-
-const CAMERA_OPTIONS = [
-  { id: "broadcast", label: "Match Broadcast" },
-  { id: "eafc_cam", label: "EA FC Follow" },
-  { id: "topdown", label: "Tactical Board" },
-  { id: "thirdperson", label: "Attacking 3D" },
-  { id: "touchline", label: "Touchline" },
-];
 
 export default function BottomToolbar() {
   const activeScenarioId = useTactixStore((s) => s.activeScenarioId);
   const tacticalMode = useTactixStore((s) => s.tacticalMode);
-  const cameraPreset = useTactixStore((s) => s.cameraPreset);
   const isPlaying = useTactixStore((s) => s.isPlaying);
   const playbackProgress = useTactixStore((s) => s.playbackProgress);
   const playbackSpeed = useTactixStore((s) => s.playbackSpeed);
   const holoMode = useTactixStore((s) => s.holoMode);
   const simulationLoading = useTactixStore((s) => s.simulationLoading);
-  const snapshotA = useTactixStore((s) => s.snapshotA);
+
+  const cameraSystemMode = useTactixStore((s) => s.cameraSystemMode);
+  const cameraTarget = useTactixStore((s) => s.cameraTarget);
+  const showEnvironmentStands = useTactixStore((s) => s.showEnvironmentStands);
+  const showEnvironmentLighting = useTactixStore((s) => s.showEnvironmentLighting);
 
   const setTacticalMode = useTactixStore((s) => s.setTacticalMode);
-  const setCameraPreset = useTactixStore((s) => s.setCameraPreset);
+  const setCameraSystemMode = useTactixStore((s) => s.setCameraSystemMode);
+  const setCameraTarget = useTactixStore((s) => s.setCameraTarget);
+  const toggleEnvironmentStands = useTactixStore((s) => s.toggleEnvironmentStands);
+  const toggleEnvironmentLighting = useTactixStore((s) => s.toggleEnvironmentLighting);
+
   const setIsPlaying = useTactixStore((s) => s.setIsPlaying);
   const setPlaybackProgress = useTactixStore((s) => s.setPlaybackProgress);
   const setPlaybackSpeed = useTactixStore((s) => s.setPlaybackSpeed);
   const toggleHoloMode = useTactixStore((s) => s.toggleHoloMode);
   const runSimulation = useTactixStore((s) => s.runSimulation);
   const loadScenario = useTactixStore((s) => s.loadScenario);
-  const saveSnapshotA = useTactixStore((s) => s.saveSnapshotA);
-  const compareWithSnapshotA = useTactixStore((s) => s.compareWithSnapshotA);
 
   const handlePlayToggle = async () => {
     if (!useTactixStore.getState().simulationResult) {
@@ -43,15 +40,16 @@ export default function BottomToolbar() {
   };
 
   return (
-    <div className="h-14 border-t border-slate-800 bg-slate-950/95 px-4 flex items-center justify-between gap-3 overflow-x-auto">
+    <div className="h-14 border-t border-slate-800 bg-slate-950/95 px-4 flex items-center justify-between gap-3 overflow-x-auto select-none">
+      {/* Left: Simulation & Playback Controls */}
       <div className="flex items-center gap-2">
         <button
           onClick={() => runSimulation(true)}
           disabled={simulationLoading}
-          className="px-4 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-950/40 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+          className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-950/40 disabled:opacity-50 cursor-pointer whitespace-nowrap"
         >
           <Zap className="w-3.5 h-3.5" />
-          {simulationLoading ? "Simulating..." : "Run Simulation"}
+          {simulationLoading ? "Simulating..." : "Simulate"}
         </button>
 
         <button
@@ -59,7 +57,7 @@ export default function BottomToolbar() {
           className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-medium flex items-center gap-1.5 border border-slate-700 cursor-pointer whitespace-nowrap"
         >
           {isPlaying ? <Pause className="w-3.5 h-3.5 text-amber-400" /> : <Play className="w-3.5 h-3.5 text-emerald-400" />}
-          {isPlaying ? "Pause" : "Playback"}
+          {isPlaying ? "Pause" : "Play"}
         </button>
 
         <input
@@ -72,7 +70,7 @@ export default function BottomToolbar() {
             setIsPlaying(false);
             setPlaybackProgress(parseFloat(e.target.value));
           }}
-          className="w-24 accent-emerald-500 hidden sm:block"
+          className="w-20 accent-emerald-500 hidden sm:block"
           title="Simulation playback timeline"
         />
 
@@ -86,65 +84,109 @@ export default function BottomToolbar() {
 
         <button
           onClick={() => loadScenario(activeScenarioId)}
-          className="px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs flex items-center gap-1.5 border border-slate-800 cursor-pointer whitespace-nowrap"
+          className="px-2.5 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-400 text-xs flex items-center gap-1 border border-slate-800 cursor-pointer whitespace-nowrap"
+          title="Reset pitch"
         >
           <RotateCcw className="w-3.5 h-3.5" />
-          Reset
         </button>
       </div>
 
-      <div className="flex items-center gap-2">
-        <select
-          value={tacticalMode}
-          onChange={(e) => setTacticalMode(e.target.value)}
-          className="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200"
-          title="Tactical simulation mode"
-        >
-          <option value="defensive">Mode: Defensive</option>
-          <option value="attacking">Mode: Attacking</option>
-          <option value="pressing">Mode: Pressing</option>
-          <option value="transition">Mode: Transition</option>
-          <option value="balanced">Mode: Balanced</option>
-        </select>
+      {/* Center: Dual Camera Switching Control (Tactical Orthographic vs Match Perspective) */}
+      <div className="flex items-center gap-1.5 bg-slate-900/90 border border-slate-800 rounded-xl p-1">
+        <span className="text-[10px] uppercase font-bold text-slate-500 px-2 flex items-center gap-1">
+          <Camera className="w-3 h-3 text-cyan-400" />
+          Camera:
+        </span>
 
-        <div className="hidden xl:flex items-center gap-1 bg-slate-900 border border-slate-800 rounded-lg p-1">
-          <Camera className="w-3.5 h-3.5 text-slate-400 ml-1.5 mr-1" />
-          {CAMERA_OPTIONS.map((cam) => (
-            <button
-              key={cam.id}
-              onClick={() => setCameraPreset(cam.id)}
-              className={`px-2 py-1 rounded text-[11px] font-medium cursor-pointer transition ${
-                cameraPreset === cam.id
-                  ? "bg-sky-500/25 text-sky-200 border border-sky-400/40"
-                  : "text-slate-400 hover:text-slate-200"
-              }`}
-            >
-              {cam.label}
-            </button>
-          ))}
-        </div>
-
-        {/* 1-Click Toggle: Realistic Stadium 3D vs Holo Tactical 3D */}
+        {/* Tactical Orthographic Camera Button */}
         <button
-          onClick={toggleHoloMode}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold border cursor-pointer whitespace-nowrap transition flex items-center gap-1.5 ${
-            holoMode
-              ? "bg-cyan-500/20 text-cyan-300 border-cyan-400/50 shadow-lg shadow-cyan-950/40"
-              : "bg-emerald-500/20 text-emerald-300 border-emerald-400/50 shadow-lg shadow-emerald-950/40"
+          onClick={() => setCameraSystemMode("tactical")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+            cameraSystemMode === "tactical"
+              ? "bg-cyan-500/25 text-cyan-200 border border-cyan-400/50 shadow-md shadow-cyan-950/50"
+              : "text-slate-400 hover:text-slate-200"
           }`}
-          title="Switch between Photorealistic Stadium Mode and Holographic Blueprint Mode"
+          title="Tactical Camera: True Orthographic projection, full pitch view with zoom, pan, and rotation"
         >
-          <span className={`w-2 h-2 rounded-full ${holoMode ? "bg-cyan-400 animate-pulse" : "bg-emerald-400"}`} />
-          {holoMode ? "Holo Blueprint 3D" : "Realistic Stadium 3D"}
+          <Compass className="w-3.5 h-3.5" />
+          Tactical (Ortho)
         </button>
 
+        {/* Match Perspective Camera Button */}
         <button
-          onClick={snapshotA ? compareWithSnapshotA : saveSnapshotA}
-          className="px-3 py-2 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+          onClick={() => setCameraSystemMode("match")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer flex items-center gap-1.5 ${
+            cameraSystemMode === "match"
+              ? "bg-emerald-500/25 text-emerald-200 border border-emerald-400/50 shadow-md shadow-emerald-950/50"
+              : "text-slate-400 hover:text-slate-200"
+          }`}
+          title="Match Camera: Perspective projection with smooth movement and target follow"
         >
-          <GitCompare className="w-3.5 h-3.5" />
-          {snapshotA ? "Compare vs A" : "Save A"}
+          <Eye className="w-3.5 h-3.5" />
+          Match (Perspective)
         </button>
+
+        {/* Target Focus Selector in Match Camera */}
+        {cameraSystemMode === "match" && (
+          <div className="hidden lg:flex items-center gap-1 pl-1 border-l border-slate-800">
+            <span className="text-[10px] text-slate-500 uppercase px-1 font-mono">Focus:</span>
+            {[
+              { label: "Centre", pos: [0, 0, 0] },
+              { label: "North Goal", pos: [0, 0, -52.5] },
+              { label: "South Goal", pos: [0, 0, 52.5] },
+            ].map((f) => {
+              const active = cameraTarget[0] === f.pos[0] && cameraTarget[2] === f.pos[2];
+              return (
+                <button
+                  key={f.label}
+                  onClick={() => setCameraTarget(f.pos)}
+                  className={`px-2 py-0.5 rounded text-[10px] font-mono cursor-pointer ${
+                    active ? "bg-slate-800 text-white font-bold" : "text-slate-400 hover:text-slate-200"
+                  }`}
+                >
+                  {f.label}
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Right: Environment Layer Toggles & Mode Selection */}
+      <div className="flex items-center gap-2">
+        {/* Toggle Stadium Grandstands */}
+        <button
+          onClick={toggleEnvironmentStands}
+          className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer flex items-center gap-1 ${
+            showEnvironmentStands
+              ? "bg-slate-800 text-slate-200 border-slate-700"
+              : "bg-slate-950 text-slate-500 border-slate-800 line-through"
+          }`}
+          title="Toggle 3D Stadium Grandstands"
+        >
+          <Layers className="w-3 h-3 text-cyan-400" />
+          Stands
+        </button>
+
+        {/* Toggle Stadium Floodlight Towers */}
+        <button
+          onClick={toggleEnvironmentLighting}
+          className={`px-2 py-1.5 rounded-lg text-[11px] font-semibold border cursor-pointer flex items-center gap-1 ${
+            showEnvironmentLighting
+              ? "bg-slate-800 text-amber-200 border-slate-700"
+              : "bg-slate-950 text-slate-500 border-slate-800 line-through"
+          }`}
+          title="Toggle Stadium Floodlight Towers"
+        >
+          <Lightbulb className="w-3 h-3 text-amber-400" />
+          Lights
+        </button>
+
+        {/* Coordinate System Badge */}
+        <div className="hidden 2xl:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-[10px] font-mono text-slate-400">
+          <MapPin className="w-3 h-3 text-cyan-400" />
+          <span>X: 68m (Width) · Z: 105m (Length) · Y=0</span>
+        </div>
       </div>
     </div>
   );

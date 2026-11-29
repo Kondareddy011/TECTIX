@@ -45,6 +45,10 @@ export const useTactixStore = create((set, get) => ({
 
   interactionMode: "move", // "move" | "draw_pass" | "draw_run"
   cameraPreset: "broadcast", // "broadcast" | "topdown" | "thirdperson" | "touchline"
+  cameraSystemMode: "match", // "tactical" (Orthographic) | "match" (Perspective)
+  cameraTarget: [0, 0, 0],
+  showEnvironmentStands: true,
+  showEnvironmentLighting: true,
   showPassingLanes: true,
   showHeatmap: true,
   showStrategyOverlay: true,
@@ -104,6 +108,10 @@ export const useTactixStore = create((set, get) => ({
   },
 
   setCameraPreset: (preset) => set({ cameraPreset: preset }),
+  setCameraSystemMode: (mode) => set({ cameraSystemMode: mode }),
+  setCameraTarget: (target) => set({ cameraTarget: target }),
+  toggleEnvironmentStands: () => set((s) => ({ showEnvironmentStands: !s.showEnvironmentStands })),
+  toggleEnvironmentLighting: () => set((s) => ({ showEnvironmentLighting: !s.showEnvironmentLighting })),
   setInteractionMode: (mode) => set({ interactionMode: mode }),
   setActiveTeamTab: (team) => set({ activeTeamTab: team }),
   setIsDraggingPlayer: (val) => set({ isDraggingPlayer: val }),

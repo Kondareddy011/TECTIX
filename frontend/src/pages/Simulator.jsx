@@ -11,6 +11,7 @@ export default function Simulator() {
   const activeFormationType = useTactixStore((s) => s.activeFormationType);
   const tacticalMode = useTactixStore((s) => s.tacticalMode);
   const cameraPreset = useTactixStore((s) => s.cameraPreset);
+  const cameraSystemMode = useTactixStore((s) => s.cameraSystemMode);
   const holoMode = useTactixStore((s) => s.holoMode);
   const interactionMode = useTactixStore((s) => s.interactionMode);
   const simulationResult = useTactixStore((s) => s.simulationResult);
@@ -85,13 +86,18 @@ export default function Simulator() {
               </div>
 
               {/* Dynamic Match Phase Ticker */}
-              <div className="mt-1 px-2.5 py-0.5 rounded-md bg-slate-950/80 border border-slate-800 text-[10px] text-slate-300 font-medium inline-flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
-                <span>
-                  {cameraPreset === "eafc_cam"
-                    ? "EA FC Ground Follow Cam · Active Carrier Sprint"
-                    : "Stadium Match Broadcast · 3D Tactical Overlays"}
-                </span>
+              <div className="mt-1 flex items-center gap-2">
+                <div className="px-2.5 py-0.5 rounded-md bg-slate-950/80 border border-slate-800 text-[10px] text-slate-300 font-medium inline-flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping" />
+                  <span>
+                    {cameraSystemMode === "tactical"
+                      ? "Tactical Camera (Ortho) · Full 105m × 68m Pitch"
+                      : "Match Camera (Perspective) · Smooth Track"}
+                  </span>
+                </div>
+                <div className="px-2 py-0.5 rounded-md bg-slate-900/80 border border-cyan-500/30 text-[10px] text-cyan-300 font-mono">
+                  Coord: X[-34..34] Z[-52.5..52.5] Y=0
+                </div>
               </div>
             </div>
           )}
